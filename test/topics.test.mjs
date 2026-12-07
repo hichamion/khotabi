@@ -44,12 +44,21 @@ test('deleting a suggestion hides it for good and brings another from the same g
   assert.equal(suggestions[group].length, 4);
 });
 
-test('a suggestion is replaced only when the group has a fresh one left', () => {
+test('a group is never left empty: it refills from deleted topics when fresh ones run out', () => {
   const group = TOPIC_GROUPS[0].group;
   const all = TOPIC_GROUPS[0].items;
   const hidden = all.slice(0, all.length - 1);
   const s = syncSuggestions({}, { hidden, perGroup: 4, rand: seq([0.2]) });
-  assert.equal(s[group].length, 1);
+  assert.equal(s[group].length, 4);
+  assert.ok(s[group].includes(all[all.length - 1]), 'the one fresh topic is shown first');
+});
+
+test('a group shows fresh topics before any deleted one', () => {
+  const group = TOPIC_GROUPS[0].group;
+  const all = TOPIC_GROUPS[0].items;
+  const hidden = all.slice(0, 3);
+  const s = syncSuggestions({}, { hidden, perGroup: 4, rand: seq([0.3]) });
+  assert.equal(s[group].filter((t) => hidden.includes(t)).length, 0);
 });
 
 import { parseTopicList, mergeGroups } from '../lib/topics.js';

@@ -1123,9 +1123,8 @@ function toggleIdeaGroup(name) {
 
 function renderTopicIdeas() {
   refreshSuggestions();
-  const groups = TOPIC_GROUPS
-    .map((g) => ({ ...g, items: suggestions[g.group] || [] }))
-    .filter((g) => g.items.length > 0);
+  // كل المحاور تبقى ظاهرة حتى لو نفدت مواضيعها، فلا يختفي المكان
+  const groups = TOPIC_GROUPS.map((g) => ({ ...g, items: suggestions[g.group] || [] }));
   const open = groups.find((g) => g.group === openIdeaGroup);
   if (!open) openIdeaGroup = null;
   const bar = el('div', { class: 'idea-bar' }, ...groups.map((g) => el('button', {
