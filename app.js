@@ -521,10 +521,13 @@ function finalRichText() {
 }
 
 // ---------- التنسيق: شريط الأدوات، إعدادات الصفحة، المعاينة ----------
+// "كما في القالب" تعني ترك اتجاه الصفحة وعدد الأعمدة كما هما في ملف القالب
 function currentPage() {
+  const o = $('pageOrientation').value;
+  const c = $('pageColumns').value;
   return {
-    orientation: $('pageOrientation').value === 'landscape' ? 'landscape' : 'portrait',
-    columns: Number($('pageColumns').value) === 2 ? 2 : 1,
+    orientation: o === 'landscape' || o === 'portrait' ? o : undefined,
+    columns: c === '2' ? 2 : c === '1' ? 1 : undefined,
     align: 'right',
   };
 }
@@ -535,8 +538,8 @@ function savePageSettings() {
 
 function initFormat() {
   const saved = read(K.page, {}) || {};
-  $('pageOrientation').value = saved.orientation === 'landscape' ? 'landscape' : 'portrait';
-  $('pageColumns').value = Number(saved.columns) === 2 ? '2' : '1';
+  $('pageOrientation').value = ['portrait', 'landscape'].includes(saved.orientation) ? saved.orientation : 'template';
+  $('pageColumns').value = Number(saved.columns) === 2 ? '2' : Number(saved.columns) === 1 ? '1' : 'template';
   for (const id of ['pageOrientation', 'pageColumns']) {
     $(id).addEventListener('change', () => { savePageSettings(); renderPreview(); });
   }
