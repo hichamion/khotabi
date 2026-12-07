@@ -308,6 +308,7 @@ async function onGenerate(e) {
     status(best.check.ok
       ? 'تم التوليد وفق الشروط، وحُفظت الخطبة في الأرشيف.'
       : 'تم التوليد، لكن بعض الشروط لم تتحقق. راجع القائمة أدناه.', !best.check.ok);
+    createDocAfterGeneration();
   } catch (err) {
     status(err.message || 'حدث خطأ غير متوقع.', true);
   } finally {
@@ -637,6 +638,17 @@ function signInGoogle() {
 function getGoogleToken() {
   if (gToken && Date.now() < gExpiresAt) return Promise.resolve(gToken);
   return signInGoogle();
+}
+
+// بعد التوليد تُنشأ الخطبة مباشرة في Google Docs، لكن فقط إن كان تسجيل الدخول فعّالاً.
+// لا نفتح نافذة تسجيل الدخول تلقائياً لأن المتصفح يمنعها خارج نقرة المستخدم.
+function createDocAfterGeneration() {
+  if (!localStorage.getItem(K.gClientId)) return;
+  if (!(gToken && Date.now() < gExpiresAt)) {
+    status('الخطبة جاهزة في التطبيق. اضغط "إنشاء في Google Docs" لإرسالها إلى درايف، وسجّل الدخول أولاً إن طُلب منك.');
+    return;
+  }
+  onCreateGoogleDoc();
 }
 
 async function onCreateGoogleDoc() {
