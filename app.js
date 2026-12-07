@@ -21,7 +21,8 @@ const DEFAULT_TEMPLATE_ID = '1GGDqunc9KQjRyRBv48tpIrCb7ov8vGA5poLpltuWntY';
 // مجلد «خطب» في درايف: تُحفظ فيه كل خطبة تُنشأ في Google Docs (معرّف المجلد ليس سراً)
 const DEFAULT_FOLDER_ID = '1kyZbG1F7bt3xdCfGw3KElmyQE3JnQ_Cu';
 function folderId() {
-  return localStorage.getItem(K.gFolderId) ?? DEFAULT_FOLDER_ID;
+  // || وليس ??: القيمة المحفوظة الفارغة يجب ألا تحوّل الحفظ إلى جذر My Drive
+  return localStorage.getItem(K.gFolderId) || DEFAULT_FOLDER_ID;
 }
 const K = {
   profile: 'khutba.profile',
@@ -667,7 +668,7 @@ function initGoogleSettings() {
   $('gSaveBtn').addEventListener('click', () => {
     localStorage.setItem(K.gClientId, $('gClientId').value.trim());
     localStorage.setItem(K.gTemplateId, $('gTemplateId').value.trim() || DEFAULT_TEMPLATE_ID);
-    localStorage.setItem(K.gFolderId, $('gFolderId').value.trim());
+    localStorage.setItem(K.gFolderId, $('gFolderId').value.trim() || DEFAULT_FOLDER_ID);
     toast('تم حفظ إعداد Google.');
   });
   $('gSignInBtn').addEventListener('click', () => {
