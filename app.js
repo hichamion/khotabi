@@ -1023,35 +1023,6 @@ function updateCountdown() {
   $('countdown').textContent = `${days} يوم و${hours} ساعة و${mins} دقيقة`;
 }
 
-async function loadPrayers(city, country) {
-  const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=4`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`تعذّر جلب المواقيت (${res.status})`);
-  const data = await res.json();
-  return data.data.timings;
-}
-
-function renderPrayers(timings) {
-  const list = $('prayerList');
-  list.replaceChildren(...PRAYER_LABELS.map(([key, label]) =>
-    el('li', {}, el('span', {}, label), el('strong', {}, (timings[key] || '').split(' ')[0]))));
-  list.hidden = false;
-}
-
-async function onCitySubmit(e) {
-  e.preventDefault();
-  const city = $('prayerCity').value.trim();
-  const country = $('prayerCountry').value.trim();
-  if (!city || !country) return toast('أدخل المدينة والبلد.', true);
-  try {
-    const timings = await loadPrayers(city, country);
-    renderPrayers(timings);
-    localStorage.setItem(K.city, JSON.stringify({ city, country }));
-  } catch (err) {
-    toast(err.message, true);
-  }
-}
-
 function pickTopic(text) {
   $('topic').value = text;
   $('topic').focus();
@@ -1176,14 +1147,6 @@ function renderTopicIdeas() {
 function initHome() {
   updateCountdown();
   setInterval(updateCountdown, 60000);
-
-  const saved = read(K.city, null);
-  if (saved) {
-    $('prayerCity').value = saved.city;
-    $('prayerCountry').value = saved.country;
-    loadPrayers(saved.city, saved.country).then(renderPrayers).catch(() => {});
-  }
-  $('cityForm').addEventListener('submit', onCitySubmit);
 
   renderTopicIdeas();
   $('randomTopicBtn').addEventListener('click', () => {

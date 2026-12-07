@@ -8,7 +8,7 @@
   <title>الخطب الهشامية</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=17">
   <script src="vendor/mammoth.browser.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -35,19 +35,10 @@
     <!-- الإعداد -->
     <section class="panel active" id="panel-generator">
       <section class="hero">
-        <div class="hero-main">
-          <p class="eyebrow">الجمعة القادمة بعد</p>
-          <h2 id="countdown">—</h2>
-          <p class="hero-sub">اكتب خطبتك بأسلوبك، وفق قواعد الخطبة وطولها المعتمد.</p>
-        </div>
-        <div class="prayers">
-          <form id="cityForm" class="city-form">
-            <input id="prayerCity" type="text" placeholder="المدينة" autocomplete="off" aria-label="المدينة">
-            <input id="prayerCountry" type="text" placeholder="البلد" autocomplete="off" aria-label="البلد">
-            <button type="submit">مواقيت الصلاة</button>
-          </form>
-          <ul id="prayerList" class="prayer-list" hidden></ul>
-        </div>
+        <h2 class="hero-title">الخطب الهشامية</h2>
+        <p class="hero-sub">اكتب خطبتك بأسلوب الإمام هشام اجحيلل، وفق القواعد وطولها المعتمد.</p>
+        <p class="next-friday">الجمعة القادمة بعد <span id="countdown">—</span></p>
+        <a class="hero-cta" href="#topic">ابدأ خطبة جديدة</a>
       </section>
 
       <div class="card ideas-card">
@@ -131,7 +122,16 @@
             </label>
             <button type="button" data-cmd="clear" title="إزالة كل التنسيق من المحدد">إزالة التنسيق</button>
           </div>
-          <textarea id="editor" class="editor" placeholder="ستظهر الخطبة هنا بعد التوليد، أو اكتبها بنفسك وافحصها." rows="20" spellcheck="false"></textarea>
+          <div class="workspace">
+            <div class="ws-pane">
+              <span class="ws-label">النص</span>
+              <textarea id="editor" class="editor" placeholder="ستظهر الخطبة هنا بعد التوليد، أو اكتبها بنفسك وافحصها." rows="20" spellcheck="false"></textarea>
+            </div>
+            <div class="ws-pane">
+              <span class="ws-label">الصفحة كما ستظهر</span>
+              <div id="fmtPreview" class="fmt-preview" hidden aria-label="معاينة الخطبة بالتنسيق"></div>
+            </div>
+          </div>
 
           <ul id="checks" class="checks"></ul>
           <div id="outWarn" class="warn" hidden></div>
@@ -179,7 +179,6 @@
               <button id="summaryGdocBtn" class="primary" type="button">إنشاء الملخص في Google Docs</button>
             </div>
           </div>
-          <div id="fmtPreview" class="fmt-preview" hidden aria-label="معاينة الخطبة بالتنسيق"></div>
           <div id="printArea"></div>
         </div>
       </div>
@@ -348,6 +347,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="app.js?v=32"></script>
+  <script type="module" src="app.js?v=34"></script>
 </body>
 </html>
