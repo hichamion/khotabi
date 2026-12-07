@@ -3,7 +3,7 @@ import {
   stripMarkup, checkKhutba, countChars, withCountLine,
   buildSystemPrompt, buildFirstUserMessage, buildRetryMessage, buildAdjustMessage,
   formatDateDMY, nextFridayISO, pickStyleSamples,
-  PROFILE_FIELDS, profileToText,
+  PROFILE_FIELDS, profileToText, withHeader,
 } from './lib/khutba.js';
 import { TOPIC_GROUPS, syncSuggestions, replaceSuggestion, mergeGroups, availableFor, parseTopicList, isUsedTopic } from './lib/topics.js';
 import { DEFAULT_RULES, effectiveRules } from './lib/rules.js';
@@ -302,7 +302,8 @@ async function onGenerate(e) {
     });
     current = { archiveId: null, title: topic, dateDMY, model };
   rememberGeneratedTopic(topic);
-    $('editor').value = best.text;
+    // الترويسة تُبنى من عنوان الخطبة الفعلي وتاريخها، لا من صياغة النموذج
+    $('editor').value = withHeader(best.text, { title: topic, dateDMY });
     refresh();
     saveToArchive({ quiet: true });
     status(best.check.ok
@@ -332,7 +333,9 @@ async function onAdjust() {
       messages: [{ role: 'user', content: buildAdjustMessage(body) }],
       onAttempt: (a) => status(`جاري ضبط الطول… المحاولة ${a} من ${MAX_ATTEMPTS}`),
     });
-    $('editor').value = best.text;
+    $('editor').value = current?.title && current?.dateDMY
+      ? withHeader(best.text, { title: current.title, dateDMY: current.dateDMY })
+      : best.text;
     refresh();
     status(best.check.ok ? 'تم ضبط الطول، والنص وفق الشروط.' : 'تم الضبط، لكن بعض الشروط تحتاج مراجعة يدوية.', !best.check.ok);
   } catch (err) {

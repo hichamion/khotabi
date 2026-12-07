@@ -143,3 +143,22 @@ test('pickStyleSamples uses only Sep-2025 references when there are no older one
 test('pickStyleSamples returns empty string with no references', () => {
   assert.equal(pickStyleSamples([]), '');
 });
+
+test('withHeader rebuilds the header from the real title and date', async () => {
+  const { withHeader } = await import('../lib/khutba.js');
+  const raw = 'خطبة جمعة بعنوان:\nعنوان قديم\n01-01-2020\n\nالخطبة الأولى\n\nنص';
+  const out = withHeader(raw, { title: 'الاعتزاز بالدين', dateDMY: '11-12-2026' });
+  const lines = out.split('\n');
+  assert.equal(lines[0], 'الاعتزاز بالدين');
+  assert.equal(lines[1], 'خطبة الجمعة');
+  assert.equal(lines[2], '11-12-2026');
+  assert.equal(lines[3], 'إعداد وإلقاء : الإمام هشام اجحيلل');
+  assert.ok(/^-+$/.test(lines[4]));
+  assert.ok(out.includes('الخطبة الأولى\n\nنص'));
+  assert.ok(!out.includes('خطبة جمعة بعنوان'));
+});
+
+test('withHeader leaves text without the first part heading unchanged', async () => {
+  const { withHeader } = await import('../lib/khutba.js');
+  assert.equal(withHeader('نص بلا عنوان أجزاء', { title: 'x', dateDMY: '01-01-2026' }), 'نص بلا عنوان أجزاء');
+});
