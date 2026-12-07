@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14533c">
+  <meta name="description" content="الخطب الهشامية: إعداد خطب الجمعة بالأسلوب الهشامي">
+  <title>الخطب الهشامية</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=15">
+  <script src="vendor/mammoth.browser.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">خ</span>
+      <div>
+        <h1>الخطب الهشامية</h1>
+        <p>إعداد وإلقاء : الإمام هشام اجحيلل</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="generator" role="tab" type="button">إعداد خطبة</button>
+    <button class="tab" data-tab="library" role="tab" type="button">مكتبة الأسلوب (<span id="refCount">0</span>)</button>
+    <button class="tab" data-tab="archive" role="tab" type="button">الأرشيف (<span id="archCount">0</span>)</button>
+    <button class="tab" data-tab="profile" role="tab" type="button">ملف الخطيب</button>
+    <button class="tab" data-tab="settings" role="tab" type="button">الإعدادات</button>
+  </nav>
+
+  <main>
+    <!-- الإعداد -->
+    <section class="panel active" id="panel-generator">
+      <section class="hero">
+        <div class="hero-main">
+          <p class="eyebrow">الجمعة القادمة بعد</p>
+          <h2 id="countdown">—</h2>
+          <p class="hero-sub">اكتب خطبتك بأسلوبك، وفق قواعد الخطبة وطولها المعتمد.</p>
+        </div>
+        <div class="prayers">
+          <form id="cityForm" class="city-form">
+            <input id="prayerCity" type="text" placeholder="المدينة" autocomplete="off" aria-label="المدينة">
+            <input id="prayerCountry" type="text" placeholder="البلد" autocomplete="off" aria-label="البلد">
+            <button type="submit">مواقيت الصلاة</button>
+          </form>
+          <ul id="prayerList" class="prayer-list" hidden></ul>
+        </div>
+      </section>
+
+      <div class="card ideas-card">
+        <div class="ideas-head">
+          <h2>أفكار للمواضيع</h2>
+          <button id="randomTopicBtn" type="button">موضوع عشوائي</button>
+        </div>
+        <div id="topicIdeas" class="ideas"></div>
+      </div>
+
+      <div class="layout">
+        <div class="card">
+          <h2>معطيات الخطبة</h2>
+          <form id="form" autocomplete="off">
+            <label>
+              موضوع الخطبة أو فكرتها
+              <input id="topic" type="text" required placeholder="مثال: حفظ اللسان في الأسرة المسلمة بالغربة" maxlength="200">
+            </label>
+
+            <div class="row">
+              <label>
+                تاريخ الجمعة
+                <input id="date" type="date" required>
+              </label>
+              <label>
+                النموذج
+                <select id="model"></select>
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                توجيه الأسلوب
+                <select id="styleMode">
+                  <option value="auto">تنويع حر (موصى به)</option>
+                  <option value="realistic">واقعي اجتماعي (الجالية في أوروبا)</option>
+                  <option value="spiritual">إيماني رقائقي تأملي</option>
+                  <option value="quranic">تأصيلي قرآني تحليلي</option>
+                  <option value="educational">تربوي أسري حواري</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              توجيهات اختيارية (آية، حديث، واقع محلي)
+              <textarea id="notes" rows="3" maxlength="800" placeholder="اكتب ما تريد إدراجه أو التركيز عليه"></textarea>
+            </label>
+
+            <button id="generateBtn" class="primary" type="submit">توليد الخطبة</button>
+          </form>
+          <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="output-head">
+            <h2 id="outTitle">المحرر</h2>
+            <span id="outCount" class="count">0 حرف</span>
+          </div>
+          <p class="muted small">النص قابل للتعديل. عدّ الأحرف يشمل الترويسة والمسافات والفواصل والعناوين.</p>
+
+          <div class="fmt-bar" role="toolbar" aria-label="تنسيق النص المحدد">
+            <button type="button" data-cmd="bold" title="تغليظ الخط"><b>غ</b></button>
+            <button type="button" data-cmd="size-up" title="تكبير الخط">A+</button>
+            <button type="button" data-cmd="size-down" title="تصغير الخط">A−</button>
+            <label class="fmt-select">لون
+              <select id="fmtColor" title="تلوين المحدد">
+                <option value="black">أسود</option>
+                <option value="blue">أزرق</option>
+                <option value="green">أخضر غامق</option>
+                <option value="red">أحمر</option>
+                <option value="gray">رمادي</option>
+              </select>
+            </label>
+            <label class="fmt-select">محاذاة الفقرة
+              <select id="fmtAlign">
+                <option value="right">يمين</option>
+                <option value="center">وسط</option>
+                <option value="left">يسار</option>
+                <option value="justify">ضبط</option>
+              </select>
+            </label>
+            <button type="button" data-cmd="clear" title="إزالة كل التنسيق من المحدد">إزالة التنسيق</button>
+          </div>
+          <textarea id="editor" class="editor" placeholder="ستظهر الخطبة هنا بعد التوليد، أو اكتبها بنفسك وافحصها." rows="20" spellcheck="false"></textarea>
+
+          <ul id="checks" class="checks"></ul>
+          <div id="outWarn" class="warn" hidden></div>
+          <div id="sensitiveBox" class="sensitive" hidden>
+            <h3>تنبيهات للمراجعة</h3>
+            <p class="muted small">ظهور هذه الكلمات لا يعني أنها خطأ، لكن راجع سياقها قبل إلقاء الخطبة.</p>
+            <ul id="sensitiveList" class="sensitive-list"></ul>
+          </div>
+
+          <div class="page-settings">
+            <label>اتجاه الصفحة
+              <select id="pageOrientation">
+                <option value="portrait">عمودية</option>
+                <option value="landscape">أفقية</option>
+              </select>
+            </label>
+            <label>عدد الأعمدة
+              <select id="pageColumns">
+                <option value="1">عمود واحد</option>
+                <option value="2">عمودان</option>
+              </select>
+            </label>
+            <p class="muted small">تُطبَّق على المعاينة والطباعة وWord وGoogle Docs. التنسيق الظاهر بالعلامات في المحرر: [[b]] غامق، [[size:22]] حجم، [[color:blue]] لون، [[align:center]] محاذاة، وتُغلق كلها بـ [[/]].</p>
+          </div>
+
+          <div class="actions">
+            <button id="adjustBtn" type="button" disabled>ضبط الطول بالذكاء الاصطناعي</button>
+            <button id="saveBtn" type="button" disabled>حفظ في الأرشيف</button>
+            <button id="copyBtn" type="button" disabled>نسخ</button>
+            <button id="txtBtn" type="button" disabled>تحميل .txt</button>
+            <button id="gdocBtn" class="primary" type="button" disabled>إنشاء في Google Docs</button>
+            <button id="summaryBtn" type="button" disabled>ملخص الخطبة</button>
+            <button id="docBtn" type="button" disabled>تصدير Word</button>
+            <button id="printBtn" type="button" disabled>طباعة / PDF</button>
+          </div>
+          <div id="summaryBox" class="summary-box" hidden>
+            <h3>ملخص الخطبة</h3>
+            <p id="summaryMeta" class="muted small"></p>
+            <textarea id="summaryText" class="rules-text" rows="10" readonly></textarea>
+            <div class="actions">
+              <button id="summaryCopyBtn" type="button">نسخ الملخص</button>
+              <button id="summaryTxtBtn" type="button">تحميل .txt</button>
+              <button id="summaryGdocBtn" class="primary" type="button">إنشاء الملخص في Google Docs</button>
+            </div>
+          </div>
+          <div id="fmtPreview" class="fmt-preview" hidden aria-label="معاينة الخطبة بالتنسيق"></div>
+          <div id="printArea"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- مكتبة الأسلوب -->
+    <section class="panel" id="panel-library">
+      <div class="card">
+        <h2>مكتبة الأسلوب الهشامي</h2>
+        <p class="muted">
+          ارفع خطبك بصيغة <strong>.docx</strong> أو <strong>.txt</strong> أو <strong>.md</strong>، أو الصق نصها. يستلهم منها التوليد النبرة والتراكيب.
+          الخطب من <strong>سبتمبر 2025 فما بعد</strong> هي المرجع الأساسي.
+        </p>
+
+        <label>
+          ملفات الخطب
+          <input id="bulkFiles" type="file" accept=".docx,.txt,.md" multiple>
+        </label>
+        <label class="check-line">
+          <input id="bulkEra" type="checkbox" checked>
+          وسم الملفات المرفوعة بأنها من سبتمبر 2025 فما بعد
+        </label>
+
+        <hr>
+
+        <h3>أو أضف خطبة باللصق</h3>
+        <div class="row">
+          <input id="manualTitle" type="text" placeholder="عنوان الخطبة">
+          <select id="manualEra">
+            <option value="sep2025">سبتمبر 2025 فما بعد</option>
+            <option value="older">أرشيف سابق</option>
+          </select>
+        </div>
+        <textarea id="manualText" rows="5" placeholder="الصق نص الخطبة هنا"></textarea>
+        <div class="actions">
+          <button id="addManualBtn" class="primary" type="button">إضافة</button>
+          <button id="clearRefsBtn" class="danger" type="button">حذف الكل</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>الخطب المرجعية</h3>
+        <div id="refList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- الأرشيف -->
+    <section class="panel" id="panel-archive">
+      <div class="card">
+        <h2>الأرشيف</h2>
+        <input id="archiveSearch" type="search" placeholder="ابحث بالعنوان أو بنص الخطبة">
+        <div id="archiveList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ملف الخطيب -->
+    <section class="panel" id="panel-profile">
+      <div class="card">
+        <h2>ملف الخطيب</h2>
+        <p class="muted small">أجب عن هذه الأسئلة مرة واحدة، وسيوجّه التطبيق كل خطبة بحسب جوابك. الخطب المرجعية تبقى هي المصدر الأول للأسلوب.</p>
+        <form id="profileForm">
+          <div id="profileFields" class="profile-fields"></div>
+          <div class="actions">
+            <button id="profileSaveBtn" class="primary" type="submit">حفظ الملف</button>
+            <button id="profileClearBtn" class="danger" type="button">مسح الملف</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>قواعد الحياد والحساسية</h2>
+        <p class="muted small">هذه القواعد تُضاف إلى كل طلب توليد، وهي أعلى من أي توجيه آخر. عدّلها كما تشاء؛ وإن تركتها فارغة يعود التطبيق إلى النسخة الافتراضية.</p>
+        <textarea id="rulesText" class="rules-text" rows="16" spellcheck="false"></textarea>
+        <div class="actions">
+          <button id="rulesSaveBtn" class="primary" type="button">حفظ القواعد</button>
+          <button id="rulesResetBtn" type="button">استعادة الافتراضية</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>كلمات تستدعي المراجعة</h2>
+        <p class="muted small">سطر لكل كلمة بصيغة: كلمة | سبب. ستظهر تنبيهاً تحت الخطبة عند ورودها، وتُضاف أو تُحذف كما تشاء.</p>
+        <textarea id="sensitiveText" class="rules-text" rows="12" spellcheck="false"></textarea>
+        <div class="actions">
+          <button id="sensitiveSaveBtn" class="primary" type="button">حفظ القائمة</button>
+          <button id="sensitiveResetBtn" type="button">استعادة الافتراضية</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section class="panel" id="panel-settings">
+      <div class="card">
+        <h2>حساب Google Docs</h2>
+        <label>
+          معرّف عميل OAuth (Client ID)
+          <input id="gClientId" type="text" autocomplete="off" spellcheck="false" placeholder="xxxxx.apps.googleusercontent.com">
+        </label>
+        <label>
+          معرّف قالب الخطبة في درايف
+          <input id="gTemplateId" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <label>
+          معرّف المجلد الذي تُحفظ فيه الخطب في درايف
+          <input id="gFolderId" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="muted small">تُنشأ الخطبة نسخةً من القالب داخل حسابك. تبقى صلاحية الدخول في هذه الجلسة فقط، ولا تُحفظ.</p>
+        <div class="actions">
+          <button id="gSaveBtn" class="primary" type="button">حفظ الإعداد</button>
+          <button id="gSignInBtn" type="button">تسجيل الدخول بـ Google</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>المزوّد والمفتاح</h2>
+        <label>
+          المزوّد
+          <select id="provider"></select>
+        </label>
+        <label>
+          المفتاح
+          <input id="apiKey" type="password" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="muted small">يُحفظ كل مفتاح في هذا المتصفح فقط، ولا يُرسل إلا إلى مزوّده المختار (api.anthropic.com أو api.deepseek.com). لا يدخل في النسخ الاحتياطية.</p>
+        <div class="actions">
+          <button id="saveKeyBtn" class="primary" type="button">حفظ المفتاح</button>
+          <button id="clearKeyBtn" class="danger" type="button">مسح المفتاح</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>المظهر</h2>
+        <label>
+          الوضع
+          <select id="theme">
+            <option value="auto">حسب الجهاز</option>
+            <option value="light">فاتح</option>
+            <option value="dark">داكن</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>نسخة احتياطية والنقل بين الأجهزة</h2>
+        <p class="muted small">تشمل الأرشيف ومكتبة الأسلوب والتفضيلات. صدّرها من جهاز ثم استوردها في الآخر.</p>
+        <div class="actions">
+          <button id="exportBackupBtn" type="button">تصدير نسخة (JSON)</button>
+          <label class="file-btn">
+            استيراد نسخة
+            <input id="importBackup" type="file" accept=".json" hidden>
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="confirmDialog">
+    <form method="dialog" class="dialog-body">
+      <p id="confirmText"></p>
+      <div class="actions">
+        <button id="confirmYes" class="danger" value="yes" type="submit">تأكيد</button>
+        <button value="no" type="submit">إلغاء</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="app.js?v=25"></script>
+</body>
+</html>
