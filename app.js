@@ -657,6 +657,16 @@ function createDocAfterGeneration() {
   onCreateGoogleDoc();
 }
 
+// خلفية الترويسة المعتمدة (assets/header-banner.png)؛ إن تعذّر تحميلها يبقى صورة القالب
+async function loadHeaderImage() {
+  try {
+    const res = await fetch('./assets/header-banner.png');
+    return res.ok ? new Uint8Array(await res.arrayBuffer()) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function onCreateGoogleDoc() {
   const body = finalRichText();
   if (!body) return;
@@ -667,7 +677,8 @@ async function onCreateGoogleDoc() {
   try {
     const token = await getGoogleToken();
     status('جاري إنشاء المستند في Google Docs…');
-    const { url } = await createKhutbaDoc({ token, templateId, title: fileBase(), text: body, page: currentPage(), folderId: folderId() });
+    const headerImage = await loadHeaderImage();
+    const { url } = await createKhutbaDoc({ token, templateId, title: fileBase(), text: body, page: currentPage(), folderId: folderId(), headerImage });
     const info = await describeSave(token, folderId());
     showSavedDoc(url, info);
     window.open(url, '_blank', 'noopener');
