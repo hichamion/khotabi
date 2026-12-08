@@ -40,3 +40,9 @@ test('Anthropic response is read from content blocks', () => {
 test('every provider has models and a default', () => {
   for (const p of Object.values(PROVIDERS)) assert.ok(p.models.length > 0);
 });
+
+test('deepseek-reasoner gets a higher token limit than deepseek-chat', () => {
+  const body = (model) => JSON.parse(buildProviderRequest('deepseek', { key: 'k', model, system: 's', messages: [] }).init.body);
+  assert.equal(body('deepseek-chat').max_tokens, 8192);
+  assert.equal(body('deepseek-reasoner').max_tokens, 32000);
+});

@@ -246,6 +246,9 @@ async function callClaude({ key, model, system, messages }) {
     throw new Error(providerErrorMessage(provider, res.status, detail));
   }
   const { text, stopReason, types } = parseProviderResponse(provider, await res.json());
+  if (!text.trim() && (stopReason === 'length' || stopReason === 'max_tokens')) {
+    throw new Error('توقّف النموذج لبلوغ حد الطول قبل أن يكتب النص. أعد المحاولة، أو جرّب نموذجاً آخر من الإعدادات.');
+  }
   if (!text.trim()) {
     throw new Error(`لم يرجع النموذج أي نص (سبب التوقف: ${stopReason ?? 'غير معروف'}، أنواع المحتوى: ${types || 'لا شيء'}). جرّب نموذجًا آخر من الإعدادات.`);
   }
