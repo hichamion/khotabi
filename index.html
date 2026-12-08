@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=30">
   <script src="vendor/mammoth.browser.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -27,7 +27,6 @@
     </div>
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="home" role="tab" type="button">الرئيسية</button>
-      <button class="tab" data-tab="new" role="tab" type="button">إنشاء خطبة</button>
       <button class="tab" data-tab="editor" role="tab" type="button">المحرر</button>
       <button class="tab" data-tab="archive" role="tab" type="button">الأرشيف (<span id="archCount">0</span>)</button>
       <button class="tab" data-tab="library" role="tab" type="button">المكتبة (<span id="refCount">0</span>)</button>
@@ -53,7 +52,7 @@
         <h2 class="hero-title">الخطب الهشامية</h2>
         <p class="hero-sub">اكتب خطبتك بأسلوب الإمام هشام اجحيلل، وفق القواعد وطولها المعتمد.</p>
         <p class="next-friday">الجمعة القادمة بعد <span id="countdown">—</span></p>
-        <button class="hero-cta" type="button" data-go="new">ابدأ خطبة جديدة</button>
+        <a class="hero-cta" href="#formCard">ابدأ خطبة جديدة</a>
       </section>
 
       <section class="card recent" id="recentBox" hidden>
@@ -71,13 +70,10 @@
         </div>
         <div id="topicIdeas" class="ideas"></div>
       </div>
-    </section>
 
-    <!-- خطبة جديدة -->
-    <section class="panel" id="panel-new">
-      <div class="card">
+      <div class="card form-card" id="formCard">
         <div class="recent-head">
-          <h2>معطيات الخطبة</h2>
+          <h2>إنشاء خطبة</h2>
           <button type="button" class="link-btn" data-go="editor">العودة إلى المحرر</button>
         </div>
           <form id="form" autocomplete="off">
@@ -85,6 +81,15 @@
               موضوع الخطبة أو فكرتها
               <input id="topic" type="text" required placeholder="مثال: حفظ اللسان في الأسرة المسلمة بالغربة" maxlength="200">
             </label>
+
+            <div id="topicBrief" class="topic-brief" hidden>
+              <div class="brief-head">
+                <h3 id="briefTitle">اقتراحات لإثراء الخطبة</h3>
+                <button id="briefClose" type="button" class="link-btn" aria-label="إخفاء الاقتراحات">إخفاء</button>
+              </div>
+              <p class="muted small">اضغط أي اقتراح ليُضاف إلى «توجيهات اختيارية»، وعدّله كما تشاء.</p>
+              <div id="briefList" class="brief-list"></div>
+            </div>
 
             <div class="row">
               <label>
@@ -106,6 +111,11 @@
                   <option value="spiritual">إيماني رقائقي تأملي</option>
                   <option value="quranic">تأصيلي قرآني تحليلي</option>
                   <option value="educational">تربوي أسري حواري</option>
+                  <option value="narrative">قصصي</option>
+                  <option value="contemplative">تأملي</option>
+                  <option value="preachy">وعظي</option>
+                  <option value="practical">عملي تطبيقي</option>
+                  <option value="historical">سيري تاريخي</option>
                 </select>
               </label>
             </div>
@@ -405,7 +415,7 @@
 
   <nav class="bottomnav" aria-label="التنقل السفلي">
     <button class="tab active" data-tab="home" type="button"><span class="ico" aria-hidden="true">⌂</span>الرئيسية</button>
-    <button class="tab" data-tab="new" type="button"><span class="ico" aria-hidden="true">＋</span>إنشاء خطبة</button>
+    <button class="tab" data-tab="editor" type="button"><span class="ico" aria-hidden="true">✎</span>المحرر</button>
     <button class="tab" data-tab="archive" type="button"><span class="ico" aria-hidden="true">▤</span>الأرشيف</button>
     <button class="tab" data-tab="library" type="button"><span class="ico" aria-hidden="true">❖</span>المكتبة</button>
     <button class="tab" data-tab="more" type="button"><span class="ico" aria-hidden="true">⋯</span>المزيد</button>
@@ -424,6 +434,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="app.js?v=43"></script>
+  <script type="module" src="app.js?v=44"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ import {
   formatDateDMY, nextFridayISO, pickStyleSamples,
   PROFILE_FIELDS, profileToText, withHeader,
 } from './lib/khutba.js';
+import { topicHints, HINT_KINDS } from './lib/hints.js';
 import { TOPIC_GROUPS, syncSuggestions, replaceSuggestion, mergeGroups, availableFor, parseTopicList, isUsedTopic } from './lib/topics.js';
 import { DEFAULT_RULES, effectiveRules } from './lib/rules.js';
 import { DEFAULT_SENSITIVE_TEXT, parseSensitive, scanSensitive } from './lib/sensitive.js';
@@ -1117,7 +1118,33 @@ function updateCountdown() {
 
 function pickTopic(text) {
   $('topic').value = text;
-  $('topic').focus();
+  renderTopicBrief(text);
+  $('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('topic').focus({ preventScroll: true });
+}
+
+// اقتراحات تُثري الموضوع المختار: آية وحديث وواقع محلي ومحور للتركيز.
+// نقرة على أي اقتراح تُضيفه إلى التوجيهات الاختيارية.
+function renderTopicBrief(topic = '') {
+  const t = topic.trim();
+  const box = $('topicBrief');
+  const group = t ? (currentGroups().find((g) => g.items.includes(t))?.group || '') : '';
+  const hints = t ? topicHints(t, group) : [];
+  if (!hints.length) { box.hidden = true; return; }
+  $('briefTitle').textContent = `اقتراحات لإثراء: ${t}`;
+  $('briefList').replaceChildren(...hints.map((h) => el('button', {
+    type: 'button', class: 'hint', 'data-kind': h.kind,
+    onclick: () => addNote(h.text),
+  }, el('span', { class: 'hint-kind' }, HINT_KINDS[h.kind]), el('span', { class: 'hint-text' }, h.text))));
+  box.hidden = false;
+}
+
+function addNote(text) {
+  const notes = $('notes');
+  const cur = notes.value.trim();
+  if (cur.includes(text)) return toast('هذا الاقتراح مُضاف بالفعل.');
+  notes.value = cur ? `${cur}\n${text}` : text;
+  toast('أُضيف إلى التوجيهات الاختيارية.');
 }
 
 // عناوين الخطب التي خُطبت من قبل: المرفقة والمحفوظة في الأرشيف
@@ -1347,6 +1374,8 @@ function init() {
   document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.go)));
   $('form').addEventListener('submit', onGenerate);
+  $('topic').addEventListener('input', () => renderTopicBrief($('topic').value));
+  $('briefClose').addEventListener('click', () => { $('topicBrief').hidden = true; });
   $('date').value = nextFridayISO();
   $('editor').addEventListener('input', () => { refresh(); scheduleAutosave(); });
   // عند مغادرة التطبيق أو تبديل التبويب، يُكتب آخر تعديل فوراً
