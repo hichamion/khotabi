@@ -347,8 +347,29 @@ async function onAdjust() {
 }
 
 // ---------- المحرر والفحص ----------
+// المعاينة: النص بتنسيقه واتجاه الصفحة وعدد الأعمدة، تُحدَّث عند فتح تبويبها وعند التغيير
+function renderPreview() {
+  const box = $('fmtPreview');
+  if (!box) return;
+  const raw = $('editor').value.trim();
+  const page = currentPage();
+  box.className = `fmt-preview ${page.orientation} cols-${page.columns}`;
+  box.innerHTML = raw ? toHtml(raw, page) : '<p class="muted">لا توجد خطبة بعد. ولّد خطبة أو اكتب نصها في تبويب الكتابة.</p>';
+}
+
+// تبويبات المحرر: الكتابة والمعاينة والمراجعة
+function initEditorTabs() {
+  document.querySelectorAll('.ed-tab').forEach((btn) => btn.addEventListener('click', () => {
+    const name = btn.dataset.etab;
+    document.querySelectorAll('.ed-tab').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.ed-pane').forEach((p) => { p.hidden = p.dataset.epane !== name; });
+    if (name === 'preview') renderPreview();
+  }));
+}
+
 function refresh() {
   const raw = $('editor').value.trim();
+  if (!$('fmtPreview').closest('.ed-pane').hidden) renderPreview();
   const body = plainText(raw);
   const len = countChars(body);
   const countEl = $('outCount');
@@ -414,6 +435,7 @@ async function onSummary() {
         item.summary = best.text;
         persist(K.archive, archive);
         renderArchive();
+        renderRecent();
       }
     }
     status(best.ev.ok
@@ -536,11 +558,12 @@ function savePageSettings() {
 }
 
 function initFormat() {
+  initEditorTabs();
   const saved = read(K.page, {}) || {};
   $('pageOrientation').value = ['portrait', 'landscape'].includes(saved.orientation) ? saved.orientation : 'template';
   $('pageColumns').value = Number(saved.columns) === 2 ? '2' : Number(saved.columns) === 1 ? '1' : 'template';
   for (const id of ['pageOrientation', 'pageColumns']) {
-    $(id).addEventListener('change', () => savePageSettings());
+    $(id).addEventListener('change', () => { savePageSettings(); renderPreview(); });
   }
   $('fmtAlign').addEventListener('change', () => applyFormat('align'));
   $('fmtColor').addEventListener('change', () => applyFormat('color'));
@@ -720,6 +743,7 @@ function saveToArchive({ quiet = false } = {}) {
 
   current = { archiveId: item.id, title: item.title, dateDMY: item.dateDMY, model: item.model };
   renderArchive();
+  renderRecent();
   updateCounts();
   renderTopicIdeas();
   if (!quiet) toast('تم الحفظ في الأرشيف.');
@@ -767,6 +791,21 @@ function archiveItemNode(a) {
   );
 }
 
+// آخر ثلاث خطب في الأرشيف: للمتابعة من حيث توقفت
+function renderRecent() {
+  const box = $('recentBox');
+  if (!box) return;
+  const items = archive.slice(0, 3);
+  box.hidden = items.length === 0;
+  if (!items.length) return;
+  $('recentList').replaceChildren(...items.map((a) => el('div', { class: 'recent-item' },
+    el('div', { class: 'recent-text' },
+      el('strong', {}, a.title || 'بدون عنوان'),
+      el('span', { class: 'item-meta' }, `${a.dateDMY || ''} · ${countChars(a.body)} حرف`)),
+    el('button', { type: 'button', class: 'secondary-btn', onclick: () => { openArchived(a.id); switchTab('generator'); } }, 'متابعة'))));
+  $('recentAllBtn').onclick = () => switchTab('archive');
+}
+
 function openArchived(id) {
   const item = archive.find((a) => a.id === id);
   if (!item) return;
@@ -786,6 +825,7 @@ async function deleteArchived(id) {
   if (current?.archiveId === id) current.archiveId = null;
   persist(K.archive, archive);
   renderArchive();
+  renderRecent();
   updateCounts();
 }
 
@@ -970,6 +1010,7 @@ async function importBackup(e) {
     $('provider').value = getProvider();
     fillModels();
     renderArchive();
+    renderRecent();
     renderRefs();
     updateCounts();
     toast('تم استيراد النسخة الاحتياطية.');
@@ -1132,6 +1173,7 @@ function renderTopicIdeas() {
 }
 
 function initHome() {
+  renderRecent();
   updateCountdown();
   setInterval(updateCountdown, 60000);
 
@@ -1256,6 +1298,8 @@ function init() {
   $('archiveSearch').addEventListener('input', renderArchive);
 
   renderArchive();
+
+  renderRecent();
   renderRefs();
   updateCounts();
   refresh();

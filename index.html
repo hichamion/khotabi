@@ -8,7 +8,10 @@
   <title>الخطب الهشامية</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=22">
   <script src="vendor/mammoth.browser.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -39,6 +42,14 @@
         <p class="hero-sub">اكتب خطبتك بأسلوب الإمام هشام اجحيلل، وفق القواعد وطولها المعتمد.</p>
         <p class="next-friday">الجمعة القادمة بعد <span id="countdown">—</span></p>
         <a class="hero-cta" href="#topic">ابدأ خطبة جديدة</a>
+      </section>
+
+      <section class="card recent" id="recentBox" hidden>
+        <div class="recent-head">
+          <h2>آخر الخطب</h2>
+          <button id="recentAllBtn" type="button" class="link-btn">عرض الأرشيف</button>
+        </div>
+        <div id="recentList" class="recent-list"></div>
       </section>
 
       <div class="card ideas-card">
@@ -99,37 +110,54 @@
           </div>
           <p class="muted small">النص قابل للتعديل. عدّ الأحرف يشمل الترويسة والمسافات والفواصل والعناوين.</p>
 
-          <div class="fmt-bar" role="toolbar" aria-label="تنسيق النص المحدد">
-            <button type="button" data-cmd="bold" title="تغليظ الخط"><b>غ</b></button>
-            <button type="button" data-cmd="size-up" title="تكبير الخط">A+</button>
-            <button type="button" data-cmd="size-down" title="تصغير الخط">A−</button>
-            <label class="fmt-select">لون
-              <select id="fmtColor" title="تلوين المحدد">
-                <option value="black">أسود</option>
-                <option value="blue">أزرق</option>
-                <option value="green">أخضر غامق</option>
-                <option value="red">أحمر</option>
-                <option value="gray">رمادي</option>
-              </select>
-            </label>
-            <label class="fmt-select">محاذاة الفقرة
-              <select id="fmtAlign">
-                <option value="right">يمين</option>
-                <option value="center">وسط</option>
-                <option value="left">يسار</option>
-                <option value="justify">ضبط</option>
-              </select>
-            </label>
-            <button type="button" data-cmd="clear" title="إزالة كل التنسيق من المحدد">إزالة التنسيق</button>
+          <div class="ed-tabs" role="tablist" aria-label="أقسام المحرر">
+            <button class="ed-tab active" type="button" data-etab="write" role="tab">الكتابة</button>
+            <button class="ed-tab" type="button" data-etab="preview" role="tab">المعاينة</button>
+            <button class="ed-tab" type="button" data-etab="review" role="tab">المراجعة</button>
           </div>
-          <textarea id="editor" class="editor" placeholder="ستظهر الخطبة هنا بعد التوليد، أو اكتبها بنفسك وافحصها." rows="20" spellcheck="false"></textarea>
 
-          <ul id="checks" class="checks"></ul>
-          <div id="outWarn" class="warn" hidden></div>
-          <div id="sensitiveBox" class="sensitive" hidden>
-            <h3>تنبيهات للمراجعة</h3>
-            <p class="muted small">ظهور هذه الكلمات لا يعني أنها خطأ، لكن راجع سياقها قبل إلقاء الخطبة.</p>
-            <ul id="sensitiveList" class="sensitive-list"></ul>
+
+          <div class="ed-pane" data-epane="write">
+            <div class="fmt-bar" role="toolbar" aria-label="تنسيق النص المحدد">
+              <button type="button" data-cmd="bold" title="تغليظ الخط"><b>غ</b></button>
+              <button type="button" data-cmd="size-up" title="تكبير الخط">A+</button>
+              <button type="button" data-cmd="size-down" title="تصغير الخط">A−</button>
+              <label class="fmt-select">لون
+                <select id="fmtColor" title="تلوين المحدد">
+                  <option value="black">أسود</option>
+                  <option value="blue">أزرق</option>
+                  <option value="green">أخضر غامق</option>
+                  <option value="red">أحمر</option>
+                  <option value="gray">رمادي</option>
+                </select>
+              </label>
+              <label class="fmt-select">محاذاة الفقرة
+                <select id="fmtAlign">
+                  <option value="right">يمين</option>
+                  <option value="center">وسط</option>
+                  <option value="left">يسار</option>
+                  <option value="justify">ضبط</option>
+                </select>
+              </label>
+              <button type="button" data-cmd="clear" title="إزالة كل التنسيق من المحدد">إزالة التنسيق</button>
+            </div>
+            <textarea id="editor" class="editor" placeholder="ستظهر الخطبة هنا بعد التوليد، أو اكتبها بنفسك وافحصها." rows="20" spellcheck="false"></textarea>
+          </div>
+
+
+          <div class="ed-pane" data-epane="review" hidden>
+            <ul id="checks" class="checks"></ul>
+            <div id="outWarn" class="warn" hidden></div>
+            <div id="sensitiveBox" class="sensitive" hidden>
+              <h3>تنبيهات للمراجعة</h3>
+              <p class="muted small">ظهور هذه الكلمات لا يعني أنها خطأ، لكن راجع سياقها قبل إلقاء الخطبة.</p>
+              <ul id="sensitiveList" class="sensitive-list"></ul>
+            </div>
+          </div>
+
+
+          <div class="ed-pane" data-epane="preview" hidden>
+            <div id="fmtPreview" class="fmt-preview" aria-label="معاينة الخطبة بالتنسيق"></div>
           </div>
 
           <div class="page-settings">
@@ -338,6 +366,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="app.js?v=36"></script>
+  <script type="module" src="app.js?v=40"></script>
 </body>
 </html>

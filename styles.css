@@ -1,19 +1,23 @@
 :root {
-  --bg: #f6f4ef;
-  --card: #ffffff;
-  --ink: #1f2421;
-  --muted: #5f6660;
-  --brand: #14533c;
-  --brand-hover: #0e3d2c;
-  --brand-soft: #e4efe9;
-  --accent: #b88b3a;
-  --line: #ddd7ca;
-  --ok: #1b6e44;
-  --ok-bg: #e2f1e8;
-  --warn: #8a5a00;
-  --warn-bg: #fff4dc;
-  --danger: #b3261e;
-  --danger-bg: #fbe9e8;
+  /* لوحة الهوية: كحلي هادئ، أخضر زيتي، ذهبي، عاجي */
+  --bg: #F7F5EF;
+  --card: #FFFFFF;
+  --ink: #29343A;
+  --muted: #788078;
+  --brand: #243746;
+  --brand-hover: #1A2A37;
+  --brand-soft: #E9EDF0;
+  --olive: #344B3E;
+  --accent: #B49A62;
+  --line: #E7E3D9;
+  --ok: #344B3E;
+  --ok-bg: #E8EEE9;
+  --warn: #8A6A2E;
+  --warn-bg: #F6EFDF;
+  --danger: #A23B32;
+  --danger-bg: #F8E9E7;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(36, 55, 70, 0.04), 0 8px 24px -16px rgba(36, 55, 70, 0.18);
   color-scheme: light;
 }
 
@@ -61,7 +65,7 @@
 html, body { margin: 0; }
 
 body {
-  font-family: "Tajawal", "Cairo", "Geeza Pro", "Segoe UI", Tahoma, system-ui, sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Tajawal", "Segoe UI", Tahoma, system-ui, sans-serif;
   background: var(--bg);
   color: var(--ink);
   font-size: 16px;
@@ -331,7 +335,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
   padding: 1.25rem 1.4rem;
   border-radius: 16px;
   color: #fff;
-  background: linear-gradient(135deg, #14533c 0%, #0c3327 60%, #1d4a3a 100%);
+  background: linear-gradient(135deg, #243746 0%, #1A2A37 100%);
   box-shadow: 0 10px 30px rgba(12, 51, 39, 0.25);
   margin-bottom: 1rem;
 }
@@ -381,7 +385,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
   --line: #d0e3dd;
 }
 body {
-  font-family: "Tajawal", "Cairo", "Geeza Pro", "Segoe UI", Tahoma, system-ui, sans-serif;
+  font-family: "IBM Plex Sans Arabic", "Tajawal", "Segoe UI", Tahoma, system-ui, sans-serif;
   background: var(--bg);
   color: var(--ink);
   padding-bottom: 120px;
@@ -503,6 +507,9 @@ h2 { color: var(--brand); font-weight: 900; }
   font-family: "Arabswell";
   src: url("fonts/Arabswell.ttf") format("truetype");
   font-display: swap;
+}
+h1, h2, .brand h1 {
+  font-family: "Amiri", "IBM Plex Sans Arabic", serif;
 }
 h1, h2, .hero h2, .brand h1, button.primary, #generateBtn {
   font-family: "Arabswell", "Amiri", "Geeza Pro", "Tajawal", serif;
@@ -694,9 +701,9 @@ body {
   border-radius: 22px;
   color: #fff;
   background:
-    linear-gradient(120deg, rgba(20, 83, 60, 0.9) 0%, rgba(20, 83, 60, 0.55) 60%, rgba(20, 83, 60, 0.35) 100%),
+    linear-gradient(120deg, rgba(36, 55, 70, 0.94) 0%, rgba(36, 55, 70, 0.82) 55%, rgba(36, 55, 70, 0.7) 100%),
     url('./assets/header-banner.png') center / cover no-repeat;
-  box-shadow: 0 18px 40px -22px rgba(20, 83, 60, 0.6);
+  box-shadow: var(--shadow);
   min-height: 210px;
 }
 .hero-title {
@@ -723,7 +730,7 @@ body {
   margin-top: 0.9rem;
   display: inline-block;
   background: #fff;
-  color: #14533c;
+  color: var(--brand);
   text-decoration: none;
   font-weight: 800;
   padding: 0.7rem 1.4rem;
@@ -731,6 +738,8 @@ body {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .hero-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5); }
+.hero-title { font-family: "Amiri", serif; }
+.hero-cta { background: var(--accent); color: #fff; }
 @media (max-width: 600px) {
   .hero { padding: 1.8rem 1.2rem; min-height: 180px; }
 }
@@ -741,10 +750,30 @@ body {
 /* ---------- بطاقات أنيقة وأزرار أوضح ---------- */
 .card {
   border-radius: 20px;
-  box-shadow: 0 14px 34px -26px rgba(20, 83, 60, 0.45);
+  box-shadow: var(--shadow);
   padding: 1.2rem 1.25rem;
 }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .actions button { border-radius: 999px; padding: 0.55rem 1rem; font-weight: 700; }
 .actions button.primary { padding: 0.65rem 1.3rem; }
 #generateBtn { border-radius: 999px; padding: 0.8rem 1.4rem; width: 100%; font-size: 1rem; }
+
+/* ---------- الرئيسية: آخر الخطب ---------- */
+.recent { margin-bottom: 14px; }
+.recent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.recent-head h2 { margin: 0; font-size: 1.15rem; }
+.link-btn { background: none; border: 0; color: var(--brand); font-weight: 700; padding: 0.3rem 0.4rem; }
+.recent-list { display: grid; gap: 8px; }
+.recent-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0.7rem 0.85rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+}
+.recent-text { display: grid; gap: 2px; min-width: 0; }
+.recent-text strong { font-size: 0.98rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.secondary-btn { background: var(--brand-soft); color: var(--brand); border: 0; border-radius: 999px; padding: 0.45rem 0.95rem; font-weight: 700; white-space: nowrap; }
+
+/* ---------- تبويبات المحرر: الكتابة والمعاينة والمراجعة ---------- */
+.ed-tabs { display: flex; gap: 6px; margin: 0.6rem 0 0.8rem; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; width: fit-content; max-width: 100%; }
+.ed-tab { background: transparent; border: 0; color: var(--muted); font-weight: 700; padding: 0.45rem 1rem; border-radius: 999px; }
+.ed-tab.active { background: var(--card); color: var(--brand); box-shadow: var(--shadow); }
+.ed-pane[hidden] { display: none; }
