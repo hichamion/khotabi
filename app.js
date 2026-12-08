@@ -359,7 +359,6 @@ function refresh() {
   for (const id of ['saveBtn', 'copyBtn', 'txtBtn', 'docBtn', 'printBtn', 'gdocBtn', 'summaryBtn']) $(id).disabled = !hasText;
   $('adjustBtn').disabled = !hasText;
 
-  renderPreview();
   if (!hasText) {
     $('checks').replaceChildren();
     $('outWarn').hidden = true;
@@ -541,7 +540,7 @@ function initFormat() {
   $('pageOrientation').value = ['portrait', 'landscape'].includes(saved.orientation) ? saved.orientation : 'template';
   $('pageColumns').value = Number(saved.columns) === 2 ? '2' : Number(saved.columns) === 1 ? '1' : 'template';
   for (const id of ['pageOrientation', 'pageColumns']) {
-    $(id).addEventListener('change', () => { savePageSettings(); renderPreview(); });
+    $(id).addEventListener('change', () => savePageSettings());
   }
   $('fmtAlign').addEventListener('change', () => applyFormat('align'));
   $('fmtColor').addEventListener('change', () => applyFormat('color'));
@@ -588,17 +587,6 @@ function applyFormat(cmd) {
     ta.dispatchEvent(new Event('input'));
     return ta.focus();
   }
-}
-
-// المعاينة تُظهر النص بتنسيقه واتجاه الصفحة وعدد الأعمدة
-function renderPreview() {
-  const box = $('fmtPreview');
-  const raw = $('editor').value.trim();
-  box.hidden = !raw;
-  if (!raw) return;
-  const page = currentPage();
-  box.className = `fmt-preview ${page.orientation} cols-${page.columns}`;
-  box.innerHTML = toHtml(raw, page);
 }
 
 function fileBase() {

@@ -8,7 +8,7 @@
   <title>الخطب الهشامية</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
   <script src="vendor/mammoth.browser.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -122,16 +122,7 @@
             </label>
             <button type="button" data-cmd="clear" title="إزالة كل التنسيق من المحدد">إزالة التنسيق</button>
           </div>
-          <div class="workspace">
-            <div class="ws-pane">
-              <span class="ws-label">النص</span>
-              <textarea id="editor" class="editor" placeholder="ستظهر الخطبة هنا بعد التوليد، أو اكتبها بنفسك وافحصها." rows="20" spellcheck="false"></textarea>
-            </div>
-            <div class="ws-pane">
-              <span class="ws-label">الصفحة كما ستظهر</span>
-              <div id="fmtPreview" class="fmt-preview" hidden aria-label="معاينة الخطبة بالتنسيق"></div>
-            </div>
-          </div>
+          <textarea id="editor" class="editor" placeholder="ستظهر الخطبة هنا بعد التوليد، أو اكتبها بنفسك وافحصها." rows="20" spellcheck="false"></textarea>
 
           <ul id="checks" class="checks"></ul>
           <div id="outWarn" class="warn" hidden></div>
@@ -347,6 +338,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="app.js?v=35"></script>
+  <script type="module" src="app.js?v=36"></script>
 </body>
 </html>
