@@ -45,6 +45,7 @@ const K = {
   page: 'khutba.page',
   refs: 'khutba.refs',
   legacy: 'khutba.history', // النسخة الأولى من التطبيق
+  draft: 'khutba.draft', // مسودة الحفظ التلقائي لخطبة لم تُحفظ في الأرشيف بعد
 };
 
 const CHECKS = [
@@ -377,6 +378,55 @@ function initEditorTabs() {
     document.querySelectorAll('.ed-pane').forEach((p) => { p.hidden = p.dataset.epane !== name; });
     if (name === 'preview') renderPreview();
   }));
+}
+
+// ---------- الحفظ التلقائي ----------
+// الخطبة المحفوظة في الأرشيف تُحدَّث في مكانها، وغير المحفوظة تُحفظ مسودةً منفصلة.
+// لا يُنشأ أي عنصر جديد في الأرشيف تلقائياً.
+let autosaveTimer = null;
+let autosavePending = false;
+
+function setAutosaveState(text) {
+  const el = $('autosaveState');
+  if (el) el.textContent = text;
+}
+
+function scheduleAutosave() {
+  autosavePending = true;
+  setAutosaveState('جارٍ الحفظ…');
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(runAutosave, 1200);
+}
+
+function runAutosave() {
+  clearTimeout(autosaveTimer);
+  if (!autosavePending) return;
+  autosavePending = false;
+  const body = $('editor').value;
+  if (!body.trim()) {
+    localStorage.removeItem(K.draft);
+    setAutosaveState('');
+    return;
+  }
+  if (current?.archiveId) {
+    saveToArchive({ quiet: true });
+  } else {
+    persist(K.draft, { body, topic: $('topic').value, date: $('date').value, savedAt: Date.now() });
+  }
+  setAutosaveState('تم الحفظ تلقائياً');
+}
+
+// عند فتح التطبيق: إن كانت هناك مسودة والمحرر فارغ، تُستعاد.
+function restoreDraft() {
+  if ($('editor').value.trim() || current) return;
+  const d = read(K.draft, null);
+  if (!d || typeof d.body !== 'string' || !d.body.trim()) return;
+  $('editor').value = d.body;
+  if (d.topic) $('topic').value = d.topic;
+  if (d.date) $('date').value = d.date;
+  refresh();
+  setAutosaveState('تم الاسترجاع من المسودة');
+  toast('استُرجعت مسودة لم تُحفظ في الأرشيف.');
 }
 
 function refresh() {
@@ -754,6 +804,7 @@ function saveToArchive({ quiet = false } = {}) {
   if (!persist(K.archive, archive)) return;
 
   current = { archiveId: item.id, title: item.title, dateDMY: item.dateDMY, model: item.model };
+  localStorage.removeItem(K.draft); // صارت الخطبة في الأرشيف، فلا حاجة للمسودة
   renderArchive();
   renderRecent();
   updateCounts();
@@ -1297,7 +1348,10 @@ function init() {
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.go)));
   $('form').addEventListener('submit', onGenerate);
   $('date').value = nextFridayISO();
-  $('editor').addEventListener('input', refresh);
+  $('editor').addEventListener('input', () => { refresh(); scheduleAutosave(); });
+  // عند مغادرة التطبيق أو تبديل التبويب، يُكتب آخر تعديل فوراً
+  document.addEventListener('visibilitychange', () => { if (document.hidden) runAutosave(); });
+  window.addEventListener('pagehide', runAutosave);
   $('adjustBtn').addEventListener('click', onAdjust);
   $('saveBtn').addEventListener('click', () => saveToArchive());
   $('copyBtn').addEventListener('click', copyKhutba);
@@ -1315,6 +1369,7 @@ function init() {
   renderRecent();
   renderRefs();
   updateCounts();
+  restoreDraft();
   refresh();
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
