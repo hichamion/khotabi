@@ -886,3 +886,13 @@ details.menu .actions { margin-top: 10px; }
   main { padding-inline: 14px; }
 }
 .hero .hero-title { color: #fff; }
+
+/* أقسام قابلة للطي في ملف الخطيب والإعدادات */
+details.section-card > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+details.section-card > summary::-webkit-details-marker { display: none; }
+details.section-card > summary h2 { margin: 0; }
+details.section-card > summary::after { content: "⌄"; color: var(--muted); font-size: 1.1rem; }
+details.section-card[open] > summary { margin-bottom: 12px; }
+details.section-card[open] > summary::after { content: "⌃"; }
+details.section-card > :not(summary) { animation: sectionIn .18s ease-out; }
+@keyframes sectionIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }

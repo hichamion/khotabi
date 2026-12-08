@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=26">
+  <link rel="stylesheet" href="styles.css?v=27">
   <script src="vendor/mammoth.browser.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -302,8 +302,8 @@
 
     <section class="panel" id="panel-profile">
       <button type="button" class="back-btn" data-go="more">← المزيد</button>
-      <div class="card">
-        <h2>ملف الخطيب</h2>
+      <details class="card section-card" open>
+        <summary><h2>ملف الخطيب</h2></summary>
         <p class="muted small">أجب عن هذه الأسئلة مرة واحدة، وسيوجّه التطبيق كل خطبة بحسب جوابك. الخطب المرجعية تبقى هي المصدر الأول للأسلوب.</p>
         <form id="profileForm">
           <div id="profileFields" class="profile-fields"></div>
@@ -312,33 +312,33 @@
             <button id="profileClearBtn" class="danger" type="button">مسح الملف</button>
           </div>
         </form>
-      </div>
+      </details>
 
-      <div class="card">
-        <h2>قواعد الحياد والحساسية</h2>
+      <details class="card section-card" open>
+        <summary><h2>قواعد الحياد والحساسية</h2></summary>
         <p class="muted small">هذه القواعد تُضاف إلى كل طلب توليد، وهي أعلى من أي توجيه آخر. عدّلها كما تشاء؛ وإن تركتها فارغة يعود التطبيق إلى النسخة الافتراضية.</p>
         <textarea id="rulesText" class="rules-text" rows="16" spellcheck="false"></textarea>
         <div class="actions">
           <button id="rulesSaveBtn" class="primary" type="button">حفظ القواعد</button>
           <button id="rulesResetBtn" type="button">استعادة الافتراضية</button>
         </div>
-      </div>
+      </details>
 
-      <div class="card">
-        <h2>كلمات تستدعي المراجعة</h2>
+      <details class="card section-card" open>
+        <summary><h2>كلمات تستدعي المراجعة</h2></summary>
         <p class="muted small">سطر لكل كلمة بصيغة: كلمة | سبب. ستظهر تنبيهاً تحت الخطبة عند ورودها، وتُضاف أو تُحذف كما تشاء.</p>
         <textarea id="sensitiveText" class="rules-text" rows="12" spellcheck="false"></textarea>
         <div class="actions">
           <button id="sensitiveSaveBtn" class="primary" type="button">حفظ القائمة</button>
           <button id="sensitiveResetBtn" type="button">استعادة الافتراضية</button>
         </div>
-      </div>
+      </details>
     </section>
 
     <section class="panel" id="panel-settings">
       <button type="button" class="back-btn" data-go="more">← المزيد</button>
-      <div class="card">
-        <h2>حساب Google Docs</h2>
+      <details class="card section-card" open>
+        <summary><h2>حساب Google Docs</h2></summary>
         <label>
           معرّف عميل OAuth (Client ID)
           <input id="gClientId" type="text" autocomplete="off" spellcheck="false" placeholder="xxxxx.apps.googleusercontent.com">
@@ -356,10 +356,10 @@
           <button id="gSaveBtn" class="primary" type="button">حفظ الإعداد</button>
           <button id="gSignInBtn" type="button">تسجيل الدخول بـ Google</button>
         </div>
-      </div>
+      </details>
 
-      <div class="card">
-        <h2>المزوّد والمفتاح</h2>
+      <details class="card section-card" open>
+        <summary><h2>المزوّد والمفتاح</h2></summary>
         <label>
           المزوّد
           <select id="provider"></select>
@@ -373,10 +373,10 @@
           <button id="saveKeyBtn" class="primary" type="button">حفظ المفتاح</button>
           <button id="clearKeyBtn" class="danger" type="button">مسح المفتاح</button>
         </div>
-      </div>
+      </details>
 
-      <div class="card">
-        <h2>المظهر</h2>
+      <details class="card section-card" open>
+        <summary><h2>المظهر</h2></summary>
         <label>
           الوضع
           <select id="theme">
@@ -385,10 +385,10 @@
             <option value="dark">داكن</option>
           </select>
         </label>
-      </div>
+      </details>
 
-      <div class="card">
-        <h2>نسخة احتياطية والنقل بين الأجهزة</h2>
+      <details class="card section-card" open>
+        <summary><h2>نسخة احتياطية والنقل بين الأجهزة</h2></summary>
         <p class="muted small">تشمل الأرشيف ومكتبة الأسلوب والتفضيلات. صدّرها من جهاز ثم استوردها في الآخر.</p>
         <div class="actions">
           <button id="exportBackupBtn" type="button">تصدير نسخة (JSON)</button>
@@ -397,7 +397,7 @@
             <input id="importBackup" type="file" accept=".json" hidden>
           </label>
         </div>
-      </div>
+      </details>
     </section>
   </main>
   </div>
@@ -423,6 +423,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="app.js?v=41"></script>
+  <script type="module" src="app.js?v=42"></script>
 </body>
 </html>
