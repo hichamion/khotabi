@@ -139,9 +139,17 @@ function confirmAction(text) {
   });
 }
 
+// الصفحات الفرعية (ملف الخطيب، الإعدادات) تظهر تحت تبويب «المزيد» في القائمة.
+const NAV_OF = { profile: 'more', settings: 'more' };
 function switchTab(name) {
-  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  const nav = NAV_OF[name] || name;
+  document.querySelectorAll('.tab').forEach((b) => {
+    const on = b.dataset.tab === nav;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${name}`));
+  window.scrollTo({ top: 0 });
 }
 
 function updateCounts() {
@@ -306,9 +314,13 @@ async function onGenerate(e) {
     $('editor').value = withHeader(best.text, { title: topic, dateDMY });
     refresh();
     saveToArchive({ quiet: true });
-    status(best.check.ok
+    const doneMsg = best.check.ok
       ? 'تم التوليد وفق الشروط، وحُفظت الخطبة في الأرشيف.'
-      : 'تم التوليد، لكن بعض الشروط لم تتحقق. راجع القائمة أدناه.', !best.check.ok);
+      : 'تم التوليد، لكن بعض الشروط لم تتحقق. راجع تبويب المراجعة.';
+    status(doneMsg, !best.check.ok);
+    // الخطبة تظهر في صفحة المحرر، والرسالة تُعرض هناك أيضاً
+    switchTab('editor');
+    toast(doneMsg, !best.check.ok);
     createDocAfterGeneration();
   } catch (err) {
     status(err.message || 'حدث خطأ غير متوقع.', true);
@@ -802,7 +814,7 @@ function renderRecent() {
     el('div', { class: 'recent-text' },
       el('strong', {}, a.title || 'بدون عنوان'),
       el('span', { class: 'item-meta' }, `${a.dateDMY || ''} · ${countChars(a.body)} حرف`)),
-    el('button', { type: 'button', class: 'secondary-btn', onclick: () => { openArchived(a.id); switchTab('generator'); } }, 'متابعة'))));
+    el('button', { type: 'button', class: 'secondary-btn', onclick: () => { openArchived(a.id); switchTab('editor'); } }, 'متابعة'))));
   $('recentAllBtn').onclick = () => switchTab('archive');
 }
 
@@ -813,7 +825,7 @@ function openArchived(id) {
   $('editor').value = item.body;
   $('topic').value = item.title;
   refresh();
-  switchTab('generator');
+  switchTab('editor');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -953,7 +965,7 @@ function printKhutba() {
     document.head.appendChild(style);
   }
   style.textContent = pageCss(page);
-  switchTab('generator');
+  switchTab('editor');
   window.print();
 }
 
@@ -1282,6 +1294,7 @@ function init() {
   migrateLegacy();
 
   document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.go)));
   $('form').addEventListener('submit', onGenerate);
   $('date').value = nextFridayISO();
   $('editor').addEventListener('input', refresh);

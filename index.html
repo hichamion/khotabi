@@ -11,11 +11,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=26">
   <script src="vendor/mammoth.browser.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+  <div class="app">
+  <aside class="sidebar" aria-label="القائمة الرئيسية">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">خ</span>
+      <div>
+        <h1>الخطب الهشامية</h1>
+        <p>إعداد وإلقاء : الإمام هشام اجحيلل</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="home" role="tab" type="button">الرئيسية</button>
+      <button class="tab" data-tab="new" role="tab" type="button">إنشاء خطبة</button>
+      <button class="tab" data-tab="editor" role="tab" type="button">المحرر</button>
+      <button class="tab" data-tab="archive" role="tab" type="button">الأرشيف (<span id="archCount">0</span>)</button>
+      <button class="tab" data-tab="library" role="tab" type="button">المكتبة (<span id="refCount">0</span>)</button>
+      <button class="tab" data-tab="more" role="tab" type="button">المزيد</button>
+    </nav>
+  </aside>
+
+  <div class="shell">
   <header class="topbar">
     <div class="brand">
       <span class="mark" aria-hidden="true">خ</span>
@@ -26,22 +46,14 @@
     </div>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="generator" role="tab" type="button">إعداد خطبة</button>
-    <button class="tab" data-tab="library" role="tab" type="button">مكتبة الأسلوب (<span id="refCount">0</span>)</button>
-    <button class="tab" data-tab="archive" role="tab" type="button">الأرشيف (<span id="archCount">0</span>)</button>
-    <button class="tab" data-tab="profile" role="tab" type="button">ملف الخطيب</button>
-    <button class="tab" data-tab="settings" role="tab" type="button">الإعدادات</button>
-  </nav>
-
   <main>
-    <!-- الإعداد -->
-    <section class="panel active" id="panel-generator">
+    <!-- الرئيسية -->
+    <section class="panel active" id="panel-home">
       <section class="hero">
         <h2 class="hero-title">الخطب الهشامية</h2>
         <p class="hero-sub">اكتب خطبتك بأسلوب الإمام هشام اجحيلل، وفق القواعد وطولها المعتمد.</p>
         <p class="next-friday">الجمعة القادمة بعد <span id="countdown">—</span></p>
-        <a class="hero-cta" href="#topic">ابدأ خطبة جديدة</a>
+        <button class="hero-cta" type="button" data-go="new">ابدأ خطبة جديدة</button>
       </section>
 
       <section class="card recent" id="recentBox" hidden>
@@ -59,10 +71,15 @@
         </div>
         <div id="topicIdeas" class="ideas"></div>
       </div>
+    </section>
 
-      <div class="layout">
-        <div class="card">
+    <!-- خطبة جديدة -->
+    <section class="panel" id="panel-new">
+      <div class="card">
+        <div class="recent-head">
           <h2>معطيات الخطبة</h2>
+          <button type="button" class="link-btn" data-go="editor">العودة إلى المحرر</button>
+        </div>
           <form id="form" autocomplete="off">
             <label>
               موضوع الخطبة أو فكرتها
@@ -100,10 +117,13 @@
 
             <button id="generateBtn" class="primary" type="submit">توليد الخطبة</button>
           </form>
-          <div id="status" class="status" role="status" aria-live="polite" hidden></div>
-        </div>
+        <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+      </div>
+    </section>
 
-        <div class="card">
+    <!-- المحرر -->
+    <section class="panel" id="panel-editor">
+      <div class="card editor-card">
           <div class="output-head">
             <h2 id="outTitle">المحرر</h2>
             <span id="outCount" class="count">0 حرف</span>
@@ -178,16 +198,28 @@
             <p class="muted small">تُطبَّق على المعاينة والطباعة وWord وGoogle Docs. التنسيق الظاهر بالعلامات في المحرر: [[b]] غامق، [[size:22]] حجم، [[color:blue]] لون، [[align:center]] محاذاة، وتُغلق كلها بـ [[/]].</p>
           </div>
 
-          <div class="actions">
-            <button id="adjustBtn" type="button" disabled>ضبط الطول بالذكاء الاصطناعي</button>
-            <button id="saveBtn" type="button" disabled>حفظ في الأرشيف</button>
-            <button id="copyBtn" type="button" disabled>نسخ</button>
-            <button id="txtBtn" type="button" disabled>تحميل .txt</button>
-            <button id="gdocBtn" class="primary" type="button" disabled>إنشاء في Google Docs</button>
-            <button id="summaryBtn" type="button" disabled>ملخص الخطبة</button>
-            <button id="docBtn" type="button" disabled>تصدير Word</button>
-            <button id="printBtn" type="button" disabled>طباعة / PDF</button>
+          <div class="actions editor-actions">
+            <button id="saveBtn" class="primary" type="button" disabled>حفظ في الأرشيف</button>
+            <button id="gdocBtn" type="button" disabled>إنشاء في Google Docs</button>
           </div>
+
+          <details class="menu">
+            <summary>تصدير ومشاركة</summary>
+            <div class="actions">
+              <button id="copyBtn" type="button" disabled>نسخ</button>
+              <button id="txtBtn" type="button" disabled>تحميل .txt</button>
+              <button id="docBtn" type="button" disabled>تصدير Word</button>
+              <button id="printBtn" type="button" disabled>طباعة / PDF</button>
+            </div>
+          </details>
+
+          <details class="menu ai-panel">
+            <summary>أدوات الذكاء الاصطناعي</summary>
+            <div class="actions">
+              <button id="adjustBtn" type="button" disabled>ضبط الطول بالذكاء الاصطناعي</button>
+              <button id="summaryBtn" type="button" disabled>ملخص الخطبة</button>
+            </div>
+          </details>
           <div id="summaryBox" class="summary-box" hidden>
             <h3>ملخص الخطبة</h3>
             <p id="summaryMeta" class="muted small"></p>
@@ -199,11 +231,18 @@
             </div>
           </div>
           <div id="printArea"></div>
-        </div>
       </div>
     </section>
 
-    <!-- مكتبة الأسلوب -->
+    <section class="panel" id="panel-archive">
+      <div class="card">
+        <h2>الأرشيف</h2>
+        <input id="archiveSearch" type="search" placeholder="ابحث بالعنوان أو بنص الخطبة">
+        <div id="archiveList" class="list"></div>
+      </div>
+    </section>
+
+
     <section class="panel" id="panel-library">
       <div class="card">
         <h2>مكتبة الأسلوب الهشامي</h2>
@@ -244,17 +283,25 @@
       </div>
     </section>
 
-    <!-- الأرشيف -->
-    <section class="panel" id="panel-archive">
+    <!-- المزيد -->
+    <section class="panel" id="panel-more">
       <div class="card">
-        <h2>الأرشيف</h2>
-        <input id="archiveSearch" type="search" placeholder="ابحث بالعنوان أو بنص الخطبة">
-        <div id="archiveList" class="list"></div>
+        <h2>المزيد</h2>
+        <nav class="menu-list" aria-label="صفحات إضافية">
+          <button type="button" class="menu-item" data-go="profile">
+            <span class="menu-title">ملف الخطيب</span>
+            <span class="menu-sub">الأسلوب والقواعد وكلمات المراجعة</span>
+          </button>
+          <button type="button" class="menu-item" data-go="settings">
+            <span class="menu-title">الإعدادات</span>
+            <span class="menu-sub">حساب Google، المزوّد والمفتاح، المظهر، النسخ الاحتياطية</span>
+          </button>
+        </nav>
       </div>
     </section>
 
-    <!-- ملف الخطيب -->
     <section class="panel" id="panel-profile">
+      <button type="button" class="back-btn" data-go="more">← المزيد</button>
       <div class="card">
         <h2>ملف الخطيب</h2>
         <p class="muted small">أجب عن هذه الأسئلة مرة واحدة، وسيوجّه التطبيق كل خطبة بحسب جوابك. الخطب المرجعية تبقى هي المصدر الأول للأسلوب.</p>
@@ -288,8 +335,8 @@
       </div>
     </section>
 
-    <!-- الإعدادات -->
     <section class="panel" id="panel-settings">
+      <button type="button" class="back-btn" data-go="more">← المزيد</button>
       <div class="card">
         <h2>حساب Google Docs</h2>
         <label>
@@ -353,6 +400,16 @@
       </div>
     </section>
   </main>
+  </div>
+
+  <nav class="bottomnav" aria-label="التنقل السفلي">
+    <button class="tab active" data-tab="home" type="button"><span class="ico" aria-hidden="true">⌂</span>الرئيسية</button>
+    <button class="tab" data-tab="new" type="button"><span class="ico" aria-hidden="true">＋</span>إنشاء خطبة</button>
+    <button class="tab" data-tab="archive" type="button"><span class="ico" aria-hidden="true">▤</span>الأرشيف</button>
+    <button class="tab" data-tab="library" type="button"><span class="ico" aria-hidden="true">❖</span>المكتبة</button>
+    <button class="tab" data-tab="more" type="button"><span class="ico" aria-hidden="true">⋯</span>المزيد</button>
+  </nav>
+  </div>
 
   <dialog id="confirmDialog">
     <form method="dialog" class="dialog-body">
@@ -366,6 +423,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="app.js?v=40"></script>
+  <script type="module" src="app.js?v=41"></script>
 </body>
 </html>

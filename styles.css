@@ -400,26 +400,6 @@ body {
 .brand p { color: var(--muted); opacity: 1; }
 .mark { background: var(--brand); color: #fff; }
 
-/* الشريط السفلي العائم بدل التبويبات العلوية */
-.tabs {
-  position: fixed;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 32px);
-  max-width: 576px;
-  margin: 0;
-  padding: 6px;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-  background: color-mix(in srgb, var(--card) 95%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 32px;
-  box-shadow: 0 12px 32px rgba(15, 58, 51, 0.14);
-  z-index: 20;
-  backdrop-filter: blur(10px);
-}
 .tab {
   border: 0;
   background: transparent;
@@ -777,3 +757,132 @@ body {
 .ed-tab { background: transparent; border: 0; color: var(--muted); font-weight: 700; padding: 0.45rem 1rem; border-radius: 999px; }
 .ed-tab.active { background: var(--card); color: var(--brand); box-shadow: var(--shadow); }
 .ed-pane[hidden] { display: none; }
+
+/* ===== هيكل الصفحات: قائمة سفلية للهاتف، وقائمة جانبية للشاشات الواسعة ===== */
+.app { min-height: 100vh; }
+.sidebar { display: none; }
+.bottomnav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-around;
+  gap: 2px;
+  padding: 6px 6px max(8px, env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 20px -14px rgba(36, 55, 70, 0.35);
+}
+.bottomnav .tab {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.bottomnav .tab.active { background: transparent; color: var(--brand); }
+.bottomnav .tab .ico { font-size: 1.15rem; line-height: 1; }
+.bottomnav .tab.active .ico { color: var(--accent); }
+main { padding-bottom: 104px; }
+
+@media (min-width: 960px) {
+  .app { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 24px 16px;
+    background: var(--card);
+    border-inline-start: 1px solid var(--line);
+  }
+  .sidebar .brand { max-width: none; margin: 0; }
+  .sidebar .tabs {
+    margin: 0;
+    padding: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sidebar .tab {
+    width: 100%;
+    text-align: start;
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 14px;
+    background: transparent;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .sidebar .tab:hover { background: var(--brand-soft); }
+  .sidebar .tab.active { background: var(--brand); color: #fff; }
+  .sidebar .tab.active span { color: #fff; }
+  .topbar { display: none; }
+  .bottomnav { display: none; }
+  main { padding: 28px 28px 48px; max-width: 980px; margin: 0; }
+}
+
+/* صفحة «المزيد» وروابط الصفحات الفرعية */
+.menu-list { display: grid; gap: 10px; margin-top: 8px; }
+.menu-item {
+  display: grid;
+  gap: 2px;
+  text-align: start;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 0;
+}
+.menu-item:hover { border-color: var(--brand); }
+.menu-title { font-weight: 800; color: var(--brand); }
+.menu-sub { font-size: 0.86rem; color: var(--muted); font-weight: 400; }
+.back-btn {
+  margin-bottom: 12px;
+  background: transparent;
+  color: var(--brand);
+  padding-inline: 0;
+}
+
+/* قوائم منسدلة للتصدير والذكاء الاصطناعي داخل المحرر */
+details.menu {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  padding: 10px 12px;
+}
+details.menu > summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--brand);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+details.menu > summary::-webkit-details-marker { display: none; }
+details.menu > summary::after { content: "⌄"; color: var(--muted); }
+details.menu[open] > summary::after { content: "⌃"; }
+details.menu .actions { margin-top: 10px; }
+.editor-actions { margin-top: 14px; }
+.editor-card .output-head h2 { margin: 0; }
+
+@media (max-width: 959px) {
+  .topbar { padding-block: max(10px, env(safe-area-inset-top)) 10px; }
+  main { padding-inline: 14px; }
+}
+.hero .hero-title { color: #fff; }

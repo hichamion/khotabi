@@ -1,5 +1,5 @@
 // تخزين مؤقت لواجهة التطبيق فقط؛ طلبات Claude API لا تُخزَّن أبداً.
-const CACHE = 'khutba-hishamiya-v41';
+const CACHE = 'khutba-hishamiya-v42';
 const SHELL = [
   './',
   './index.html',
