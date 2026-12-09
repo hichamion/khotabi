@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: "Segoe UI", Tahoma, sans-serif; background: #F7F5EF; color: #29343A; margin: 0; padding: 20px; }
+    .card { max-width: 560px; margin: 0 auto; background: #fff; border: 1px solid #E7E3D9; border-radius: 16px; padding: 22px; }
+    h1 { color: #243746; font-size: 1.3rem; margin: 0 0 14px; }
+    label { display: grid; gap: 6px; font-weight: 700; font-size: .92rem; margin-bottom: 12px; }
+    input, select, textarea { font: inherit; padding: 10px 12px; border: 1px solid #E7E3D9; border-radius: 10px; background: #F7F5EF; }
+    button { font: inherit; font-weight: 700; background: #243746; color: #fff; border: 0; border-radius: 10px; padding: 12px; width: 100%; cursor: pointer; }
+    button:disabled { opacity: .5; }
+    .status { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #E9EDF0; color: #243746; }
+    .status.error { background: #F8E9E7; color: #A23B32; }
+    a { color: #243746; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>الخطب الهشامية</h1>
+    <form id="form">
+      <label>موضوع الخطبة أو فكرتها
+        <input id="topic" type="text" required maxlength="200" placeholder="مثال: الصدق في القول والعمل">
+      </label>
+      <label>تاريخ الجمعة
+        <input id="date" type="date" required>
+      </label>
+      <label>توجيه الأسلوب
+        <select id="styleMode">
+          <option value="auto">تنويع حر (موصى به)</option>
+          <option value="realistic">واقعي اجتماعي (الجالية في أوروبا)</option>
+          <option value="spiritual">إيماني رقائقي تأملي</option>
+          <option value="quranic">تأصيلي قرآني تحليلي</option>
+          <option value="educational">تربوي أسري حواري</option>
+          <option value="narrative">قصصي</option>
+          <option value="contemplative">تأملي</option>
+          <option value="preachy">وعظي</option>
+          <option value="practical">عملي تطبيقي</option>
+          <option value="historical">سيري تاريخي</option>
+        </select>
+      </label>
+      <label>توجيهات اختيارية (آية، حديث، واقع محلي)
+        <textarea id="notes" rows="3" maxlength="800"></textarea>
+      </label>
+      <button id="go" type="submit">توليد الخطبة</button>
+    </form>
+    <div id="status" class="status" hidden></div>
+  </div>
+  <script>
+    // أقرب جمعة تلقائياً
+    (function () {
+      const d = new Date();
+      d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7));
+      document.getElementById('date').value = d.toISOString().slice(0, 10);
+    })();
+
+    function show(msg, isError, url) {
+      const box = document.getElementById('status');
+      box.hidden = false;
+      box.className = 'status' + (isError ? ' error' : '');
+      box.textContent = msg;
+      if (url) {
+        const a = document.createElement('a');
+        a.href = url; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = ' افتح الخطبة في Google Docs';
+        box.appendChild(a);
+      }
+    }
+
+    document.getElementById('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('go');
+      btn.disabled = true;
+      show('جاري التوليد… قد يستغرق ذلك دقيقة أو أكثر.', false);
+      google.script.run
+        .withSuccessHandler(function (r) {
+          btn.disabled = false;
+          show('تم إنشاء الخطبة (' + r.chars + ' حرفاً).', false, r.url);
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          show(err.message || 'حدث خطأ.', true);
+        })
+        .generateKhutba({
+          topic: document.getElementById('topic').value.trim(),
+          dateISO: document.getElementById('date').value,
+          styleMode: document.getElementById('styleMode').value,
+          notes: document.getElementById('notes').value,
+        });
+    });
+  </script>
+</body>
+</html>
