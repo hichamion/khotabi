@@ -2,11 +2,11 @@ import {
   MAX_ATTEMPTS, MIN_CHARS, MAX_CHARS, STRUCTURES,
   stripMarkup, checkKhutba, countChars, withCountLine,
   buildSystemPrompt, buildFirstUserMessage, buildRetryMessage, buildAdjustMessage,
-  formatDateDMY, nextFridayISO, pickStyleSamples,
+  formatDateDMY, nextFridayISO, pickStyleSamples, pickTitleSamples,
   PROFILE_FIELDS, profileToText, withHeader,
 } from './lib/khutba.js';
 import { topicHints, HINT_KINDS } from './lib/hints.js';
-import { TOPIC_GROUPS, syncSuggestions, replaceSuggestion, mergeGroups, availableFor, parseTopicList, isUsedTopic } from './lib/topics.js';
+import { TOPIC_GROUPS, syncSuggestions, replaceSuggestion, mergeGroups, availableFor, parseTopicList, isUsedTopic, sameTopicItems } from './lib/topics.js';
 import { DEFAULT_RULES, effectiveRules } from './lib/rules.js';
 import { DEFAULT_SENSITIVE_TEXT, parseSensitive, scanSensitive } from './lib/sensitive.js';
 import {
@@ -303,6 +303,7 @@ async function onGenerate(e) {
     structureIndex: structureCounter++,
     styleMode: $('styleMode').value,
     samples: pickStyleSamples([...builtInLibrary, ...refs]),
+    titleSamples: pickTitleSamples(sameTopicItems(topic, [...builtInLibrary, ...refs, ...archive])),
     profile: profileToText(loadProfile()),
   });
 
