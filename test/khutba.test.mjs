@@ -97,10 +97,9 @@ test('the opening formula itself is no longer a condition', () => {
   assert.ok(!check.problems.some((p) => p.key === 'opening'));
 });
 
-test('missing final verse is detected', () => {
-  const bad = buildKhutba(MIN_CHARS).replace(FINAL_VERSE, 'الحمد لله');
-  const check = checkKhutba(bad);
-  assert.ok(check.problems.some((p) => p.key === 'finalVerse'));
+test('the closing verse is no longer required', () => {
+  const check = checkKhutba(buildKhutba(MIN_CHARS).replace(FINAL_VERSE, 'الحمد لله'));
+  assert.ok(!check.problems.some((p) => p.key === 'finalVerse'));
 });
 
 test('tashkeel variations in the istighfar formula are tolerated', () => {

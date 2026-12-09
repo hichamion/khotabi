@@ -57,7 +57,6 @@ const CHECKS = [
   ['second', 'عنوان «الخطبة الثانية»'],
   ['intro', 'مقدمة مسجوعة بحمد الله وبراعة استهلال قبل «أمَّا بعدُ»'],
   ['istighfar', 'ختام الخطبة الأولى بالاستغفار'],
-  ['finalVerse', 'الآية الختامية'],
 ];
 
 const $ = (id) => document.getElementById(id);
